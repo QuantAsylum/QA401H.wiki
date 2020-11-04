@@ -145,7 +145,29 @@ http://localhost:9401/Graph/Frequency/In/0
 
 The ability to generate graphs won't be a primary use case of the QA401H application. Instead, it's provided primarily as a way for developers to sanity check what they are seeing during development. 
 
+## Installing on MacOS
+
+The following was submitted by user Philip, who notes the following deviations from the blog post were required:
+
+- Instead of installing libusb with apt-get, install it with ```brew install libusb```
+- by ```running ls -l /usr/local/lib | grep libusb`` you should see symlinks to ../Cellar/libusb
+- running ```dotnet QA401.h``` now will likely fail due to not being able to find the lib:
+
+Exception in Usb.Open: libusb-1.0 library not found.  This is often an indication that libusb-1.0 was installed to '/usr/local/lib' and mono.net is not looking for it there. To resolve this, add the path ```'/usr/local/lib'``` to ```'/etc/ld.so.conf'``` and run ```'ldconfig'``` as root. (http://www.mono-project.com/DllNotFoundException)
+
+to solve this, you can set the env variable ```LD_LIBRARY_PATH``` to point at ```/usr/local/lib```:
+
+```export LD_LIBRARY_PATH=/usr/local/lib/ && dotnet QA401H.dll```
+
+Now the http server should start and connect to the QA401.
+
+
 ## Other Resources
+
+If you want to share some tricks you've discovered for getting the QA401H app to run on your particular OS or application, please feel free to:
+1. Post on the forum and we'll link it back to the wiki
+2. Post in the Github Issues on the QA401 and we'll link it back to the wiki
+3. If you have a lot of content and would like a Wiki page, just ask!
 
 ### Blog
 _Note the blog links might have API examples that are out of date. Please refer to this Wiki for the latest information._
