@@ -154,7 +154,7 @@ The ability to generate graphs won't be a primary use case of the QA401H applica
 
 ## Tweaks for MacOS
 
-The following was submitted by user Philip, who notes the following deviations from the blog post were required:
+The following was submitted by user PC, who notes the following deviations from the blog post were required:
 
 - Instead of installing libusb with apt-get, install it with ```brew install libusb```
 - by running ```ls -l /usr/local/lib | grep libusb``` you should see symlinks to ```../Cellar/libusb```
