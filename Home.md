@@ -21,7 +21,7 @@ The QA401H application runs a small web server that lives in a command line inte
 ## Links to Topics below
 [Running on Windows](#Running-QA401H-on-Windows)
 
-[Running on Linux/Mac](#Running-QA401H-on-Linux/Mac)
+[Running on Linux/Mac](#Running-QA401H-on-LinuxMac)
 
 [Tweaks for Mac](#Tweaks-for-MacOS)
 
