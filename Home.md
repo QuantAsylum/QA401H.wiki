@@ -18,6 +18,13 @@ Alternately, you could use your own application to drive the QA401 hardware via 
 
 The QA401H application runs a small web server that lives in a command line interface. That webserver can then receive commands from your application. The webserver speaks REST, which means any software language that can interact with a web server can easily control the QA401H hardware. As an example, the blog post [HERE](https://quantasylum.com/blogs/news/qa401h-rest-and-python?_pos=1&_sid=403d0bc6c&_ss=r) shows how to make a THD measurement using Python. 
 
+## Links to Topics below
+[Running on Windows](#Running-QA401H-on-Windows)
+
+[Running on Linux/Mac](#Running-QA401H-on-Linux/Mac)
+
+[Tweaks for Mac](#Tweaks-for-MacOS)
+
 ## Running QA401H on Windows
 
 1. Install the QAAnalyzer.exe application and ensure you can use the QA401 hardware. Close the QAAnalyzer application.
@@ -145,12 +152,12 @@ http://localhost:9401/Graph/Frequency/In/0
 
 The ability to generate graphs won't be a primary use case of the QA401H application. Instead, it's provided primarily as a way for developers to sanity check what they are seeing during development. 
 
-## Installing on MacOS
+## Tweaks for MacOS
 
 The following was submitted by user Philip, who notes the following deviations from the blog post were required:
 
 - Instead of installing libusb with apt-get, install it with ```brew install libusb```
-- by ```running ls -l /usr/local/lib | grep libusb`` you should see symlinks to ../Cellar/libusb
+- by running ```ls -l /usr/local/lib | grep libusb``` you should see symlinks to ```../Cellar/libusb```
 - running ```dotnet QA401.h``` now will likely fail due to not being able to find the lib:
 
 Exception in Usb.Open: libusb-1.0 library not found.  This is often an indication that libusb-1.0 was installed to '/usr/local/lib' and mono.net is not looking for it there. To resolve this, add the path ```'/usr/local/lib'``` to ```'/etc/ld.so.conf'``` and run ```'ldconfig'``` as root. (http://www.mono-project.com/DllNotFoundException)
