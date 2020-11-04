@@ -1,17 +1,18 @@
-_NOTE: There are several blog posts on using the QA401H (linked at the bottom of this page). Those will be left on the blog for historical reasons, but the example will be updated and moved to the Github Wiki (what you are reading now). The benefit of the wiki is that as you learn setup tricks for a different flavor of OS, they can be readily shared by users._
+_NOTE: There are several blog posts on using the QA401H (linked at the bottom of this page). Those will be left on the blog for posterity, but the examples will be updated and moved to the Github Wiki (what you are reading now). The benefit of the wiki is that as setup tricks for a different OS flavors are learned, they can be readily shared by users._
 
-The QA401H is the headless version of software for the QA401 Audio Analyzer. There are three entities to consider:
+## Background
+The QA401H is the headless version of software for the QA401 Audio Analyzer. There are four entities to consider:
 
 * QA401 Hardware. This is the audio analyzer hardware. 
 * QAAnalyzer. This is the GUI application that relies on the QA401 hardware. It runs on Windows 10 only.
+* Tractor. This is a GUI application that drives the QAAnalyzer in a manufacturing or development setting. It handles repetitive tasks including logging measurements made across many units. It can be programmed so that a lightly-skilled operator can perform repetitive tests over and over very quickly with minimal interaction.
 * QA401H. This is the non-GUI application that relies on the QA401 hardware. It runs on Windows, Linux, Mac. 
-* Tractor. This is a GUI application that drives the QAAnalyzer in a manufacturing or development setting. It handles repetitive tasks including logging measurements of different units. It can be programmed so that a lightly skilled operator can perform repetitive tests over and over very quickly with minimal interaction.
 
-The expected workflow of the above tools is that you would use the QAAnalyzer application with its GUI to explore the operating limits of your hardware. The QAAnalyzer application provides a large set of tests allowing you to characterize the THD(N), frequency response, gains, etc. You can build an array of graphs based on statistical performance. In the end, it is a very powerful environment for designing and characterizing your hardware.
+The expected workflow of the above tools is that you would use the QAAnalyzer application with its GUI to explore the operating limits of your hardware. The QAAnalyzer application provides a large set of tests allowing you to characterize the THD(N), frequency response, gains, etc, and you can build series of graphs outlining the statistical performance of your product. In the end, it is a very powerful environment for designing and characterizing your hardware.
 
 Once you have completed the design and characterization of your hardware, the QA401 hardware can then move to the manufacturing phase. In the manufacturing phase, you are interested in ensuring every unit of hardware you build is working as designed. This allows to ship hardware to a customer that works as expected. Mostly, you are looking for manufacturing faults: parts that weren't placed correctly (or missed entirely), faulty connectors, incorrect assembly of wiring, etc. It is the engineer's job to come up with an array of tests that can check for what the engineer believes might be the most common manufacturing failures based on their design. 
 
-During manufacturing, you could use Tractor to drive the QAAnalyzer application. Tractor would then let you build test sequences. 
+During manufacturing test, you could use Tractor to drive the QAAnalyzer application. Tractor would then let you build test sequences. 
 
 Alternately, you could use your own application to drive the QA401 hardware via the QA401H application. This requires more expertise to get working initially as you must write the code to control the QA401 hardware, but it gives you the ultimate in flexibility.
 
@@ -29,7 +30,7 @@ Your window should appear as follows:
 
 ![image](https://user-images.githubusercontent.com/27789827/98142176-51146080-1e7c-11eb-978a-410e1578779b.png)
 
-Note that the output says to go the following URL: ```http://localhost:9401``` This will open the REST interface for the QA401H and will also confirm that the webserver is working correctly:
+Note that the output shows the following URL: ```http://localhost:9401``` This will open the REST interface for the QA401H and will also confirm that the webserver is working correctly:
 
 ![image](https://user-images.githubusercontent.com/27789827/98142627-e1eb3c00-1e7c-11eb-8a43-14447361b028.png)
 
@@ -77,7 +78,7 @@ Download the QA401H zip from Github. It is located [HERE](https://github.com/Qua
 ### Step 7
 Open a terminal in the directory that hosts the application unzipped above, navigate into the 'publish' folder and type
 
-'''dotnet qa401h.dll'''
+```dotnet qa401h.dll```
 
 This will launch the QA401H application. The QA401H application will configure the FPGA if needed.
 
@@ -110,21 +111,21 @@ Below, you can see the cURL command issued in a terminal on the right. This is a
 
 Next, let's set the FFT size to 32768
 
-curl -d "" -X PUT http://localhost:9401/Settings/BufferSize/32768
+```curl -d "" -X PUT http://localhost:9401/Settings/BufferSize/32768```
 
 Next, let's enable Audio Generator #1, set the frequency to 1000 Hz and set the amplitude to -1 dBV
 
-curl -d "" -X PUT http://localhost:9401/Settings/AudioGen/1/1/1000/-1
+```curl -d "" -X PUT http://localhost:9401/Settings/AudioGen/Gen1/On/1000/-1```
 
-The above statements set up the QA401 hardware. We could also have specified filters, sample frequency and other parameters (although this early eval code doesn't have everything implemented yet).
+The above statements set up the QA401 hardware. We could also have specified filter types, sample frequency and other parameters.
 
 Now that we have the hardware setup as we want, we can kick off an acquisition using
 
-curl -d "" -X POST http://localhost:9401/Acquisition
+```curl -d "" -X POST http://localhost:9401/Acquisition```
 
 The command above will return after the acquisition is done, which should take about 1 second given the settings we applied. And once the POST has returned, we can ask the QA401 to compute the THD of the acquisition, out to 20 KHz and assuming a 1 KHz fundamental.
 
-curl -d "" -X GET http://localhost:9401/ThdDb/1000/20000
+```curl -d "" -X GET http://localhost:9401/ThdDb/1000/20000```
 
 At this point, take a look at the QA401H response to the POST command issued above and highlighted below. You can see the elapsed time was 0.95 seconds, during this time the frame of audio was emitted and captured. For those not familiar with the QA401 hardware, it generally operates on packets or bursts of audio. The manual included with the QA401 install for Windows has a good explanation of the process. 
 
@@ -145,14 +146,18 @@ http://localhost:9401/Graph/Frequency/In/0
 The ability to generate graphs won't be a primary use case of the QA401H application. Instead, it's provided primarily as a way for developers to sanity check what they are seeing during development. 
 
 ## Other Resources
+
+### Blog
 _Note the blog links might have API examples that are out of date. Please refer to this Wiki for the latest information._
 [QA401 Headless & Linux Support](https://quantasylum.com/blogs/news/qa401-headless-linux?_pos=2&_sid=403d0bc6c&_ss=r)
 [QA401H, REST and Python](https://quantasylum.com/blogs/news/qa401h-rest-and-python?_pos=1&_sid=5fcb836b3&_ss=r)
 
+### Forum
 Forum Post by Blurpy:
 [QA401 on Linux Desktop](https://forum.quantasylum.com/t/qa401-on-linux-desktop/171)
 
-Audio Analyzer in a webpage using REST by Blurpy
+### Other
+Audio Analyzer in a webpage using REST by Blurpy [here](https://github.com/blurpy/qa401w). This is really good (and performant) example of what can be achieved via REST for driving test and measurement. Blurpy has has driven some very good change requests (eg CORS headers) to make the tiny server friendly to browsers. 
 
 
 
