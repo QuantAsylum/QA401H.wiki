@@ -52,10 +52,94 @@ sudo apt install libgdiplus
 ```
 
 ### Step 3
-Make the hardware device known to the OS. The sequence below is  
+Make the hardware device known to the OS. The original sequence in the blog [here](https://quantasylum.com/blogs/news/qa401-headless-linux?_pos=2&_sid=403d0bc6c&_ss=r) has been updated by user Blurpy (with some really good background) in the [forum](https://forum.quantasylum.com/t/qa401-on-linux-desktop/171/7).   
 
-sudo sh -c 'echo "SUBSYSTEM==\"usb\", ATTRS{idVendor}==\"16c0\", ATTRS{idProduct}==\"4e27\", MODE==\"0666\"" > /etc/udev/rules.d/51-qa401.rules'
+```
+sudo sh -c 'echo "SUBSYSTEM==\"usb\", ATTRS{idVendor}==\"16c0\", ATTRS{idProduct}==\"4e27\", MODE=\"0666\"" > /etc/udev/rules.d/51-qa401.rules'
 
 cat /etc/udev/rules.d/51-qa401.rules
 
 sudo udevadm control --reload-rules
+```
+
+### Step 4
+Plug-in or re-plug the QA401. The QA401H application requires the hardware to be plugged in BEFORE starting the QA401H application. If you forget to plug-in the QA401 and then start the QA401H application, you must close the app, plug-in the hardware and re-start the application.
+
+Note that if the QA401H device has already been configured (that is, had its FGPA programmed), then the QA401H application will be ready. If the QA401 hardware has not been configured, it will be configured.
+
+### Step 5
+Verify the QA401 is shown in the list of connected devices using the 'lsusb' command. 
+![image](https://user-images.githubusercontent.com/27789827/98148035-a99a2c80-1e81-11eb-96c8-bd68b8ea8d08.png)
+
+### Step 6
+Download the QA401H zip from Github. It is located [HERE](https://github.com/QuantAsylum/QA401H/releases). Unzip it into the directory of your choice.
+
+### Step 7
+Open a terminal in the directory that hosts the application unzipped above, navigate into the 'publish' folder and type
+
+'''dotnet qa401h.dll'''
+
+This will launch the QA401H application. The QA401H application will configure the FPGA if needed.
+
+The QA401H application then should enter it's idle state. You should also see the LINK and ATTEN LEDs active.
+
+![image](https://user-images.githubusercontent.com/27789827/98149124-fd0c7a80-1e81-11eb-8f49-cae0bd96b1f5.png)
+
+### Step 8
+
+Note in the screen shown in Step 7 you can see a URL: http://localhost:9401. Use your browser to navigate to that link. You should see the REST interface displayed in the browser:
+
+![image](https://user-images.githubusercontent.com/27789827/98149596-4361d980-1e82-11eb-9541-aca97657bf44.png)
+
+### Step 9
+With the QA401H app up and running, we can now get ready to make a simple THD measurement. Put the QA401 hardware into loopback mode by connecting the output to the input. That is, connect the L+ OUTPUT to the L+ INPUT. And short the L- INPUT with a shorting block. 
+
+### Step 10
+
+For the commands below, you can build them into your measurement app or for prototyping you can use an application such as cURL to issue a series of HTTP commands from another terminal window. The -d "" in cURL specifies a body and sets the body length to be zero. The -X lets us specify the HTTP verb and the URI/URL. 
+
+The first command we send will disable the QA401 attenuator. We do this by stating we want the max input level to be +6 dBV. The other legal value is +26 dBV (which engages the attenuator).
+
+```curl -d "" -X PUT http://localhost:9401/Settings/Input/Max/6```
+
+After issuing this command, you should hear a relay click inside the QA401, and the front-panel ATTEN LED should extinguish.
+
+Below, you can see the cURL command issued in a terminal on the right. This is a simple HTTP PUT. On the left, you can see the QA401H application processing the command.
+
+![image](https://user-images.githubusercontent.com/27789827/98149785-8623b180-1e82-11eb-8ca4-6050ff7b29d7.png)
+
+Next, let's set the FFT size to 32768
+
+curl -d "" -X PUT http://localhost:9401/Settings/BufferSize/32768
+
+Next, let's enable Audio Generator #1, set the frequency to 1000 Hz and set the amplitude to -1 dBV
+
+curl -d "" -X PUT http://localhost:9401/Settings/AudioGen/1/1/1000/-1
+
+The above statements set up the QA401 hardware. We could also have specified filters, sample frequency and other parameters (although this early eval code doesn't have everything implemented yet).
+
+Now that we have the hardware setup as we want, we can kick off an acquisition using
+
+curl -d "" -X POST http://localhost:9401/Acquisition
+
+The command above will return after the acquisition is done, which should take about 1 second given the settings we applied. And once the POST has returned, we can ask the QA401 to compute the THD of the acquisition, out to 20 KHz and assuming a 1 KHz fundamental.
+
+curl -d "" -X GET http://localhost:9401/ThdDb/1000/20000
+
+At this point, take a look at the QA401H response to the POST command issued above and highlighted below. You can see the elapsed time was 0.95 seconds, during this time the frame of audio was emitted and captured. For those not familiar with the QA401 hardware, it generally operates on packets or bursts of audio. The manual included with the QA401 install for Windows has a good explanation of the process. 
+
+![image](https://user-images.githubusercontent.com/27789827/98149840-976cbe00-1e82-11eb-9736-5eb9ae82acdc.png)
+
+The next two commands are the same command: A THD computation performed on the acquired data and shown in the picture below. The first instance took about 20 mS, but the subsequent call took about 680 microseconds. This is the JIT (just-in-time) aspects of the JIT compiler at work. The first time code runs it runs slowly as the compiler optimizes the IL bytecode down to machine instructions. But after the first run, it's very fast. 
+
+The second point to make here is that large data sets aren't being pulled across for each calculation. The data you've acquired remains in the QA401H application (unless you request to pull it across). So basic calculations such as THD, RMS, amplitudes at various frequencies will be exceedingly fast to make. The QA401 REST API outlined in the localhost:9401 web page goes into the return types in much more detail. 
+
+![image](https://user-images.githubusercontent.com/27789827/98149877-a5224380-1e82-11eb-8da9-13a6276962cf.png)
+
+Finally, let's switch back to the browser and request a plot of the frequency domain data we've acquired for the left channel. This is done via an HTTP GET.
+
+http://localhost:9401/Graph/Frequency/In/0
+
+![image](https://user-images.githubusercontent.com/27789827/98149941-bb300400-1e82-11eb-9739-398bdf4c2a5c.png)
+
+The ability to generate graphs won't be a primary use case of the QA401H application. Instead, it's provided primarily as a way for developers to sanity check what they are seeing during development. 
