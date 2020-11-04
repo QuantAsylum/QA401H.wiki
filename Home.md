@@ -1,4 +1,4 @@
-_NOTE: There are several blog posts about the QA401H. Those will be left on the blog for historical reasons, but the example will be updated and moved to the Github Wiki (what you are reading now). The benefit of the wiki is that as you learn setup tricks for a different flavor of OS, they can be readily shared by users._
+_NOTE: There are several blog posts on using the QA401H (linked at the bottom of this page). Those will be left on the blog for historical reasons, but the example will be updated and moved to the Github Wiki (what you are reading now). The benefit of the wiki is that as you learn setup tricks for a different flavor of OS, they can be readily shared by users._
 
 The QA401H is the headless version of software for the QA401 Audio Analyzer. There are three entities to consider:
 
@@ -143,3 +143,16 @@ http://localhost:9401/Graph/Frequency/In/0
 ![image](https://user-images.githubusercontent.com/27789827/98149941-bb300400-1e82-11eb-9739-398bdf4c2a5c.png)
 
 The ability to generate graphs won't be a primary use case of the QA401H application. Instead, it's provided primarily as a way for developers to sanity check what they are seeing during development. 
+
+## Other Resources
+_Note the blog links might have API examples that are out of date. Please refer to this Wiki for the latest information._
+[QA401 Headless & Linux Support](https://quantasylum.com/blogs/news/qa401-headless-linux?_pos=2&_sid=403d0bc6c&_ss=r)
+[QA401H, REST and Python](https://quantasylum.com/blogs/news/qa401h-rest-and-python?_pos=1&_sid=5fcb836b3&_ss=r)
+
+Forum Post by Blurpy:
+[QA401 on Linux Desktop](https://forum.quantasylum.com/t/qa401-on-linux-desktop/171)
+
+Audio Analyzer in a webpage using REST by Blurpy
+
+
+
