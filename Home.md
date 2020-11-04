@@ -35,4 +35,27 @@ Note that the output says to go the following URL: ```http://localhost:9401``` T
 
 ## Running QA401H on Linux/Mac
 
+Depending on the precise OS you are running, the steps below might need to be modified, but will hopefully be close. Thanks to the various users that have blazed the trail here with instructions and tweaks on the forum and in mails. If you learn of a trick for another distro, please feel free to post it on the [FORUM](https://forum.quantasylum.com/) and it can be linked back or you can ask for Wiki access and make a page.
 
+### Step 1
+Install the DotNet Core runtime. This comes from Microsoft and is located [HERE](https://docs.microsoft.com/en-us/dotnet/core/install/linux).
+
+### Step 2
+Install LibUSB. This may already be present on your distro. But if not, you can use the command below. If it is already present, running it again doesn't hurt anything. 
+
+```sudo apt-get install libusb-1.0-0```
+
+QA401H relies on ```System.Drawing```, which requires native libraries that may not be present on your Linux install. Those can be installed with:
+```
+sudo apt install libc6-dev 
+sudo apt install libgdiplus
+```
+
+### Step 3
+Make the hardware device known to the OS. The sequence below is  
+
+sudo sh -c 'echo "SUBSYSTEM==\"usb\", ATTRS{idVendor}==\"16c0\", ATTRS{idProduct}==\"4e27\", MODE==\"0666\"" > /etc/udev/rules.d/51-qa401.rules'
+
+cat /etc/udev/rules.d/51-qa401.rules
+
+sudo udevadm control --reload-rules
