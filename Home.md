@@ -53,6 +53,12 @@ Install LibUSB. This may already be present on your distro. But if not, you can 
 
 ```sudo apt-get install libusb-1.0-0```
 
+# You will need to make a link to the actual library. This is covered in more detail here: https://github.com/LibUsbDotNet/LibUsbDotNet/pull/31/commits/84cee03bcab0547b0e73187a2de04c1468a4a92e
+# If you are seeing an error that the libusb cannot be loaded, it's due to the fact outlined in the link above
+
+```cd /lib/x86_64-linux-gnu
+sudo ln -s libusb-1.0.so.0 libusb-1.0.so```
+
 QA401H relies on ```System.Drawing```, which requires native libraries that may not be present on your Linux install. Those can be installed with:
 ```
 sudo apt install libc6-dev 
